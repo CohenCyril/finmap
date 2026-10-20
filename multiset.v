@@ -54,7 +54,7 @@ Local Open Scope fmap_scope.
 Local Open Scope mset_scope.
 Local Open Scope nat_scope.
 
-Definition multiset (T : choiceType) := {fsfun T -> nat with 0}.
+Definition multiset@{u} (T : choiceType@{u}) := {fsfun T -> nat with 0}.
 Definition multiset_of (T : choiceType) & phant T := @multiset T.
 Notation "'{mset' T }" := (@multiset_of _ (Phant T))
   (format "'{mset'  T }") : mset_scope.
@@ -71,17 +71,12 @@ Identity Coercion multiset_multiset_of : multiset_of >-> multiset.
 Notation enum_mset_def A :=
   (flatten [seq nseq (A%mset x) x | x <- finsupp A%mset]).
 
-Module Type EnumMsetSig.
-Axiom f : forall K, multiset K -> seq K.
-Axiom E : f = (fun K (A : multiset K) => enum_mset_def A).
-End EnumMsetSig.
-Module EnumMset : EnumMsetSig.
-Definition f K (A : multiset K) := enum_mset_def A.
-Definition E := (erefl f).
+Module EnumMset.
+Elpi mlock Definition f@{u | u <= sub} (K : choiceType@{u}) (A : multiset K) := enum_mset_def A.
 End EnumMset.
 Notation enum_mset := EnumMset.f.
 Coercion enum_mset : multiset >-> seq.
-Canonical enum_mset_unlock := Unlockable EnumMset.E.
+Canonical enum_mset_unlock := Unlockable EnumMset.f.unlock.
 
 Canonical multiset_predType (K : choiceType) :=
   PredType (fun (A : multiset K) a => a \in enum_mset A).

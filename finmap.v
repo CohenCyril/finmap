@@ -383,13 +383,14 @@ Lemma TaggedP (T1 : Type) (T2 : T1 -> Type) (P : forall x, T2 x -> Type) :
   forall (x : T1) (y : T2 x), P x y.
 Proof. by move=> /(_ (Tagged _ _)). Qed.
 Arguments TaggedP {T1} T2.
-
+Set Printing Universes.
 Module Type SortKeysSig.
 Section SortKeys.
-Variable (K : choiceType).
+Universe u.    
+Variable (K : choiceType@{u}).
 Implicit Types (k : K) (ks : seq K).
 
-Axiom f : seq K -> seq K.
+Axiom f@{| u <= sub} : seq K -> seq K.
 Axiom perm : forall s, perm_eq (f s) (undup s).
 Axiom uniq : forall s, uniq (f s).
 Axiom E : forall (s : seq K), f s =i s.
@@ -399,9 +400,10 @@ End SortKeysSig.
 
 Module SortKeys : SortKeysSig.
 Section SortKeys.
-Variable (K : choiceType).
+Universe u.
+Variable (K : choiceType@{u}).
 Implicit Types (k : K) (ks : seq K).
-Definition f (s : seq K) := choose (perm_eq (undup s)) (undup s).
+Definition f@{} (s : seq K) := choose@{u u} (perm_eq@{u} (undup@{u} s)) (undup@{u} s).
 Fact perm s : perm_eq (f s) (undup s).
 Proof. by rewrite perm_sym chooseP. Qed.
 Fact uniq s : uniq (f s).
@@ -2894,7 +2896,7 @@ Proof. by rewrite /= fset_iterFE fset_sub_val. Qed.
 
 Lemma fixfsetK : F fixfset = fixfset.
 Proof.
-by rewrite /fixfset -[in RHS]fixsetK// fset_fsub// F_bound//= fset_sub_val.
+by rewrite !{1}/fixfset -[in RHS]fixsetK// fset_fsub// F_bound//= fset_sub_val.
 Qed.
 Hint Resolve fixfsetK : core.
 
